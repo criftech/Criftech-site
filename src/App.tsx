@@ -73,16 +73,8 @@ let _suppressPopstateSync = false;
 function MainAppContent() {
   const { isAdminAuthenticated, addBookCall } = useSiteData();
 
-  const initialLocation = (() => {
-    try {
-      const parsed = parsePath(window.location.pathname);
-      if (parsed) return parsed;
-    } catch { /* ignore */ }
-    return { route: 'home' as PageRoute, slug: undefined };
-  })();
-
-  const [currentRoute, setCurrentRoute] = useState<PageRoute>(initialLocation.route);
-  const [selectedSlug, setSelectedSlug] = useState<string>(initialLocation.slug || 'custom-web-apps');
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>('home');
+  const [selectedSlug, setSelectedSlug] = useState<string>('custom-web-apps');
 
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
@@ -94,6 +86,17 @@ function MainAppContent() {
   const [bookCallLoading, setBookCallLoading] = useState(false);
   const [bookCallError, setBookCallError] = useState<string | null>(null);
   const [bookCallSuccess, setBookCallSuccess] = useState(false);
+
+  // Sync React route state ↔ browser URL ONCE on first mount.
+  // (Kept out of useState initializer so it runs AFTER Render/index.html
+  // hydration completes — fixes slug pages bouncing back to home on deploy.)
+  useEffect(() => {
+    const parsed = parsePath(window.location.pathname);
+    if (parsed) {
+      setCurrentRoute(parsed.route);
+      if (parsed.slug) setSelectedSlug(parsed.slug);
+    }
+  }, []);
 
   // Scroll to top on route change
   useEffect(() => {
