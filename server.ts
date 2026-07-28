@@ -38,9 +38,9 @@ import {
 } from './server/db.js';
 import { notifyNewsletterSignup, notifyContactForm, notifyBookCall, sendBrevoEmail, BREVO_CONFIG, getBrevoConfig, diagnoseBrevoEnv, isFreeEmailSender, preferredSendOrder, gmailSmtpAvailable, listBrevoSenders, createBrevoSender, resendBrevoSenderVerification } from './server/brevo.js';
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
+async function configureApp(app: express.Express, options?: { vite?: boolean; staticServe?: boolean }) {
+  const vite = options?.vite ?? process.env.NODE_ENV !== 'production';
+  const staticServe = options?.staticServe ?? process.env.NODE_ENV === 'production';
 
   // Note: .env already loaded at module top (see dotenv.config() above imports).
   // Re-read env FRESH via getBrevoConfig() at runtime (not the import-time snapshot).
@@ -591,13 +591,13 @@ async function startServer() {
   });
 
   // --- VITE MIDDLEWARE / PRODUCTION SERVING ---
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
+  if (vite) {
+    const viteServer = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
-  } else {
+    app.use(viteServer.middlewares);
+  } else if (staticServe) {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
@@ -605,6 +605,13 @@ async function startServer() {
     });
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = express();
+  await configureApp(app);
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 CrifTech Full-Stack Server running on:`);
     console.log(`   Local:    http://localhost:${PORT}`);
@@ -612,4 +619,11 @@ async function startServer() {
   });
 }
 
-startServer();
+if (typeof require !== 'undefined' && require.main === module) {
+  startServer();
+}
+if (typeof process !== 'undefined' && (process as any).argv?.[1]?.endsWith?.('server.ts')) {
+  startServer();
+}
+
+export { configureApp, startServer };

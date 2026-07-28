@@ -469,7 +469,9 @@ function emailShell(o: BrandShellOpts): string {
             <table width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="center" style="padding:22px 16px 10px 16px;">
-             
+                  <a href="https://criftech.com" target="_blank" style="display:inline-block;text-decoration:none;">
+                    <img src="${logoUrl}" alt="CrifTech Logo" width="160" height="50" style="display:block;max-width:160px;height:auto;width:160px;border:0;outline:none;" />
+                  </a>
                 </td>
               </tr>
               <tr>
@@ -612,7 +614,7 @@ function newsletterAdminAlertHtml(email: string, source?: string, prettyName?: s
           A separate <strong style="color:#CBD5E1;">"⏳ You're on the list"</strong> branded confirmation was auto-sent to this subscriber at the same time.
         </p>
       `,
-    signature: '— CrifTech server · Brevo admin alerts'
+    signature: '— CrifTech server · admin alerts'
   });
 }
 
@@ -649,7 +651,7 @@ function contactConfirmationHtml(name: string, inquiry: { subject?: string; mess
         </p>
       `,
     cta: { label: 'Visit CrifTech', url: 'https://criftech.com' },
-    footerExtra: 'This email was auto-sent by Brevo — your reply goes straight to CrifTech.'
+    footerExtra: 'This email was auto-sent - your reply goes straight to CrifTech.'
   });
 }
 
@@ -697,7 +699,7 @@ function contactAdminAlertHtml(inquiry: {
           <div style="margin-top:14px;padding-top:14px;border-top:1px dashed rgba(100,116,139,0.3);color:#E2E8F0;font-size:13.5px;line-height:1.7;white-space:pre-wrap;">${esc(inquiry.message)}</div>
         </div>
       `,
-    signature: '— CrifTech server · Brevo contact-form alerts',
+    signature: '— CrifTech server · contact-form alerts',
     footerExtra: 'The visitor has already received a separate “request pending” confirmation email.'
   });
 }
@@ -769,7 +771,7 @@ function bookCallAdminAlertHtml(name: string, email: string, slot: { date?: stri
           </table>
         </div>
       `,
-    signature: '— CrifTech server · Brevo book-a-call alerts'
+    signature: '— CrifTech server ·  book-a-call alerts'
   });
 }
 

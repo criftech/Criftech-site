@@ -19,10 +19,70 @@ import { LegalView } from './views/LegalView';
 import { PageRoute } from './types';
 import { ShieldCheck, Settings, X, PhoneCall, CheckCircle2, AlertCircle, ArrowRight, Mail, User, FileText } from 'lucide-react';
 
+const ROUTE_TO_PATH: Record<PageRoute, string | ((slug: string) => string)> = {
+  home: '/',
+  services: '/services',
+  'service-detail': (slug: string) => `/services/${encodeURIComponent(slug)}`,
+  'case-studies': '/case-studies',
+  'case-study-detail': '/case-studies',
+  about: '/about',
+  team: '/team',
+  careers: '/careers',
+  blog: '/blog',
+  contact: '/contact',
+  privacy: '/privacy',
+  terms: '/terms'
+};
+
+const PATH_TO_ROUTE: Array<{ match: RegExp; route: PageRoute; slug?: (m: RegExpMatchArray) => string }> = [
+  { match: /^\/services\/([^/]+)\/?$/i, route: 'service-detail', slug: (m) => decodeURIComponent(m[1]) },
+  { match: /^\/services\/?$/i, route: 'services' },
+  { match: /^\/case-studies\/?$/i, route: 'case-studies' },
+  { match: /^\/about\/?$/i, route: 'about' },
+  { match: /^\/team\/?$/i, route: 'team' },
+  { match: /^\/careers\/?$/i, route: 'careers' },
+  { match: /^\/blog\/?$/i, route: 'blog' },
+  { match: /^\/contact\/?$/i, route: 'contact' },
+  { match: /^\/privacy\/?$/i, route: 'privacy' },
+  { match: /^\/terms\/?$/i, route: 'terms' },
+  { match: /^\/$/i, route: 'home' }
+];
+
+function buildPath(route: PageRoute, slug?: string): string {
+  const entry = ROUTE_TO_PATH[route];
+  if (typeof entry === 'function') return slug ? entry(slug) : '/services';
+  return entry;
+}
+
+function parsePath(pathname: string): { route: PageRoute; slug?: string } | null {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  for (const rule of PATH_TO_ROUTE) {
+    const m = clean.match(rule.match);
+    if (m) {
+      return {
+        route: rule.route,
+        slug: rule.slug ? rule.slug(m) : undefined
+      };
+    }
+  }
+  return null;
+}
+
+let _suppressPopstateSync = false;
+
 function MainAppContent() {
   const { isAdminAuthenticated, addBookCall } = useSiteData();
-  const [currentRoute, setCurrentRoute] = useState<PageRoute>('home');
-  const [selectedSlug, setSelectedSlug] = useState<string>('custom-web-apps');
+
+  const initialLocation = (() => {
+    try {
+      const parsed = parsePath(window.location.pathname);
+      if (parsed) return parsed;
+    } catch { /* ignore */ }
+    return { route: 'home' as PageRoute, slug: undefined };
+  })();
+
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>(initialLocation.route);
+  const [selectedSlug, setSelectedSlug] = useState<string>(initialLocation.slug || 'custom-web-apps');
 
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
@@ -40,11 +100,33 @@ function MainAppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentRoute, selectedSlug]);
 
+  // Browser back / forward buttons → sync state
+  useEffect(() => {
+    const onPopstate = () => {
+      if (_suppressPopstateSync) {
+        _suppressPopstateSync = false;
+        return;
+      }
+      const parsed = parsePath(window.location.pathname);
+      if (!parsed) return;
+      setCurrentRoute(parsed.route);
+      if (parsed.slug) setSelectedSlug(parsed.slug);
+    };
+    window.addEventListener('popstate', onPopstate);
+    return () => window.removeEventListener('popstate', onPopstate);
+  }, []);
+
   const handleNavigate = (route: PageRoute, slug?: string) => {
     if (slug) {
       setSelectedSlug(slug);
     }
     setCurrentRoute(route);
+    try {
+      const newPath = buildPath(route, slug);
+      if (newPath && window.location.pathname !== newPath) {
+        window.history.pushState({ route, slug }, '', newPath);
+      }
+    } catch { /* ignore history API errors */ }
   };
 
   const goToContactPage = () => {

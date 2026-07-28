@@ -25,15 +25,50 @@ interface ContactViewProps {
 }
 
 export const ContactView: React.FC<ContactViewProps> = () => {
-  const { addInquiry } = useSiteData();
+  const { addInquiry, services } = useSiteData();
+
+  const BUDGET_OPTIONS_BY_CURRENCY: Record<string, string[]> = {
+    '$': [
+      'Under $10,000',
+      '$10,000 - $20,000',
+      '$20,000 - $50,000',
+      '$50,000 - $100,000',
+      '$100,000+'
+    ],
+    '€': [
+      'Under €9,000',
+      '€9,000 - €18,000',
+      '€18,000 - €45,000',
+      '€45,000 - €90,000',
+      '€90,000+'
+    ],
+    'PKR': [
+      'Under PKR 75,000',
+      'PKR 75,000 - PKR 200,000',
+      'PKR 200,000 - PKR 500,000',
+      'PKR 500,000 - PKR 1,500,000',
+      'PKR 1,500,000+'
+    ]
+  };
+
+  const DEFAULT_BUDGET_BY_CURRENCY: Record<string, string> = {
+    '$': '$20,000 - $50,000',
+    '€': '€18,000 - €45,000',
+    'PKR': 'PKR 200,000 - PKR 500,000'
+  };
+
   const [formState, setFormState] = useState({
     name: '',
     email: '',
     company: '',
-    service: 'Custom Web Applications',
-    budget: '$20,000 - $50,000',
+    whatsapp: '',
+    currency: '$',
+    service: services[0]?.title || 'Custom Web Applications',
+    budget: DEFAULT_BUDGET_BY_CURRENCY['$'],
     message: ''
   });
+
+  const currentBudgetOptions = BUDGET_OPTIONS_BY_CURRENCY[formState.currency] || BUDGET_OPTIONS_BY_CURRENCY['$'];
 
   const [submitted, setSubmitted] = useState(false);
 
@@ -43,6 +78,7 @@ export const ContactView: React.FC<ContactViewProps> = () => {
       addInquiry({
         name: formState.name,
         email: formState.email,
+        phone: formState.whatsapp,
         company: formState.company,
         service: formState.service,
         budget: formState.budget,
@@ -56,8 +92,10 @@ export const ContactView: React.FC<ContactViewProps> = () => {
       name: '',
       email: '',
       company: '',
-      service: 'Custom Web Applications',
-      budget: '$20,000 - $50,000',
+      whatsapp: '',
+      currency: '$',
+      service: services[0]?.title || 'Custom Web Applications',
+      budget: DEFAULT_BUDGET_BY_CURRENCY['$'],
       message: ''
     });
   };
@@ -168,13 +206,59 @@ export const ContactView: React.FC<ContactViewProps> = () => {
                       onChange={(e) => setFormState({ ...formState, service: e.target.value })}
                       className="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#0066FF] focus:outline-none bg-white transition-colors"
                     >
-                      <option>Custom Web Applications</option>
-                      <option>Mobile App Development</option>
-                      <option>Generative AI & LLM Integration</option>
-                      <option>AI Agents & Automation</option>
-                      <option>Enterprise Software</option>
-                      <option>Cloud Infrastructure & DevOps</option>
+                      {services.map((s) => (
+                        <option key={s.id || s.title} value={s.title}>{s.title}</option>
+                      ))}
                     </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1.5">WhatsApp Number</label>
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600 select-none pointer-events-none">
+                        WA
+                      </span>
+                      <input
+                        type="tel"
+                        value={formState.whatsapp}
+                        onChange={(e) => setFormState({ ...formState, whatsapp: e.target.value })}
+                        placeholder="+1 (555) 123-4567"
+                        className="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-emerald-500 focus:outline-none bg-white transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1.5">Project Budget</label>
+                    <div className="flex items-stretch gap-2">
+                      <select
+                        value={formState.currency}
+                        onChange={(e) => {
+                          const newCurrency = e.target.value;
+                          setFormState((prev) => ({
+                            ...prev,
+                            currency: newCurrency,
+                            budget: DEFAULT_BUDGET_BY_CURRENCY[newCurrency] || prev.budget
+                          }));
+                        }}
+                        className="w-20 shrink-0 px-2.5 py-3.5 rounded-xl border border-slate-200 text-xs font-extrabold focus:border-[#0066FF] focus:outline-none bg-white transition-colors text-center"
+                      >
+                        <option value="$">$</option>
+                        <option value="€">€</option>
+                        <option value="PKR">PKR</option>
+                      </select>
+                      <select
+                        value={formState.budget}
+                        onChange={(e) => setFormState({ ...formState, budget: e.target.value })}
+                        className="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-[#0066FF] focus:outline-none bg-white transition-colors"
+                      >
+                        {currentBudgetOptions.map((opt) => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
 

@@ -20,12 +20,14 @@ interface BentoGridProps {
   type: 'services' | 'why-choose-us';
   onServiceSelect?: (slug: string) => void;
   onExploreClick?: () => void;
+  onNavigate?: (route: string) => void;
 }
 
 export const BentoGrid: React.FC<BentoGridProps> = ({ 
   type, 
   onServiceSelect, 
-  onExploreClick 
+  onExploreClick,
+  onNavigate
 }) => {
   if (type === 'why-choose-us') {
     return (
@@ -103,10 +105,14 @@ export const BentoGrid: React.FC<BentoGridProps> = ({
                 </p>
               </div>
 
-              <div className="mt-6 text-sm font-bold text-[#0066FF] inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onNavigate && onNavigate('contact')}
+                className="mt-6 text-sm font-bold text-[#0066FF] inline-flex items-center gap-1 hover:text-[#0052CC] transition-colors cursor-pointer"
+              >
                 <span>Smart Automation</span>
                 <ArrowRight className="w-4 h-4" />
-              </div>
+              </button>
             </motion.div>
 
             {/* Card 3: Fast Speeds */}
@@ -130,10 +136,14 @@ export const BentoGrid: React.FC<BentoGridProps> = ({
                 </p>
               </div>
 
-              <div className="mt-6 text-sm font-bold text-emerald-600 inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onNavigate && onNavigate('contact')}
+                className="mt-6 text-sm font-bold text-emerald-600 inline-flex items-center gap-1 hover:text-emerald-700 transition-colors cursor-pointer"
+              >
                 <span>Optimized Performance</span>
                 <ArrowRight className="w-4 h-4" />
-              </div>
+              </button>
             </motion.div>
 
             {/* Card 4: Security */}

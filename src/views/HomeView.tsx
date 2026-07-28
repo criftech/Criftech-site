@@ -100,7 +100,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <BentoGrid type="why-choose-us" />
+        <BentoGrid
+          type="why-choose-us"
+          onNavigate={(route) => onNavigate(route as any)}
+        />
       </motion.div>
 
       {/* 7. TESTIMONIALS SLIDER */}

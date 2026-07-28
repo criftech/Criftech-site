@@ -28,7 +28,7 @@ export const TeamView: React.FC<TeamViewProps> = ({ onNavigate, onBookCallClick 
           Meet Our Senior <span className="gradient-text-electric">Engineering Pod</span>
         </h1>
         <p className="text-base text-[#4B5563]">
-          Ex-Apple, Vercel, Stripe, and Google Brain staff engineers leading your product architecture.
+          Experienced staff engineers leading your product architecture.
         </p>
       </motion.section>
 
@@ -110,7 +110,10 @@ export const TeamView: React.FC<TeamViewProps> = ({ onNavigate, onBookCallClick 
         </div>
       </section>
 
-      <CtaBanner onBookCallClick={onBookCallClick} />
+      <CtaBanner
+        onBookCallClick={() => onNavigate('contact')}
+        buttonText="Contact Us"
+      />
     </div>
   );
 };

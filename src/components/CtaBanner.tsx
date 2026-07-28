@@ -6,12 +6,14 @@ interface CtaBannerProps {
   onBookCallClick: () => void;
   headline?: string;
   subtext?: string;
+  buttonText?: string;
 }
 
 export const CtaBanner: React.FC<CtaBannerProps> = ({
   onBookCallClick,
   headline = "Ready to Build Your Enterprise Future?",
-  subtext = "Schedule a strategy call with our Senior Engineering Team to discuss your roadmap, timelines, and custom architecture."
+  subtext = "Schedule a strategy call with our Senior Engineering Team to discuss your roadmap, timelines, and custom architecture.",
+  buttonText = "Schedule Strategy Call"
 }) => {
   return (
     <section className="py-20 bg-slate-50 relative overflow-hidden border-t border-slate-200">
@@ -50,7 +52,7 @@ export const CtaBanner: React.FC<CtaBannerProps> = ({
                 className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-sm sm:text-base transition-all duration-200 shadow-lg inline-flex items-center justify-center gap-2.5 transform hover:scale-[1.02] active:scale-[0.98] electric-glow"
               >
                 <PhoneCall className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                <span>Schedule Strategy Call</span>
+                <span>{buttonText}</span>
                 <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 

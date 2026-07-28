@@ -297,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="relative group inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-xs shadow-md hover:shadow-lg transition-all duration-150 active:scale-98"
           >
             <PhoneCall className="w-3.5 h-3.5 text-white" />
-            <span>Schedule Strategy Call</span>
+            <span>Contact Us</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
@@ -440,7 +440,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full py-3.5 px-4 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-98 transition-transform"
               >
                 <PhoneCall className="w-4 h-4 text-white" />
-                <span>Schedule Strategy Call</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

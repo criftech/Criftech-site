@@ -38,7 +38,10 @@ export const CaseStudiesView: React.FC<CaseStudiesViewProps> = ({
 
       <CaseStudiesCarousel onSelectCaseStudy={onSelectCaseStudy} />
 
-      <CtaBanner onBookCallClick={onBookCallClick} />
+      <CtaBanner
+        onBookCallClick={() => onNavigate('contact')}
+        buttonText="Contact Us"
+      />
     </div>
   );
 };

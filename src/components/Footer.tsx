@@ -210,7 +210,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onBookCallClick, onO
               </div>
 
               <button
-                onClick={onBookCallClick}
+                onClick={() => onNavigate('contact')}
                 className="w-full mt-1 py-3 px-4 rounded-xl bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-transform active:scale-95 electric-glow-sm"
               >
                 <PhoneCall className="w-4 h-4 text-white" />

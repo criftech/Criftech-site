@@ -190,7 +190,10 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate, onBookCallClic
         </div>
       </section>
 
-      <CtaBanner onBookCallClick={onBookCallClick} />
+      <CtaBanner
+        onBookCallClick={() => onNavigate('contact')}
+        buttonText="Contact Us"
+      />
 
     </div>
   );
